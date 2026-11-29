@@ -76,3 +76,13 @@ Crear una tarea, ejecutar `docker compose down`, volver a levantar con `docker c
 ```bash
 docker pull cajavilcavaldiviaharold/api-contenedores:1.0
 ```
+
+## Simulación de infraestructura y escalabilidad
+Este proyecto constituye una **simulación académica** de una infraestructura de mayor escala mediante contenedores orquestados con Docker Compose, separando responsabilidades en capas aisladas dentro de una red privada (`red_interna`) y conservando la información en un volumen persistente (`datos_mysql`):
+
+- **Capa de entrada / proxy inverso (`nginx`):** Simula el punto único de acceso externo (puerto `8080`), desacoplando al cliente de los puertos y ubicaciones internas de la aplicación.
+- **Capa de aplicación (`api`):** Simula el servicio de negocio en Node.js (puerto interno `3000`), empaquetado en su propia imagen y publicado en Docker Hub para facilitar despliegues reproducibles.
+- **Capa de datos (`db`):** Simula una base de datos independiente y persistente (MySQL) con verificación de salud (`healthcheck`) para ordenar el arranque de los servicios dependientes.
+
+### Múltiples instancias y extensión opcional (Kubernetes)
+La configuración base levanta una instancia por servicio como simulación inicial. A partir de esta misma arquitectura, es posible simular mayor capacidad o disponibilidad incorporando **múltiples instancias/réplicas** de los servicios sin exponer directamente la base de datos al exterior, o bien extender el despliegue hacia un orquestador como **Kubernetes** (mediante manifiestos como `Deployment` y `Service`) como mejora opcional del proyecto.
