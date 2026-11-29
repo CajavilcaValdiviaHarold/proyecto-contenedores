@@ -2,7 +2,10 @@
 
 Aplicación de tres servicios con Docker Compose: una API en Node.js (Express), una base de datos MySQL con volumen persistente y Nginx como proxy inverso.
 
-**Integrantes:** (Harold Cajavilca Valdivia, Cesia Sandoval Rodriguez, Edder Ramos Choquehuayta )
+**Integrantes:** 
+- Harold Cajavilca Valdivia
+- Cesia Sandoval Rodriguez 
+- Edder Ramos Choquehuayta
 
 ## Arquitectura
 
