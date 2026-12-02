@@ -10,15 +10,16 @@ if [ ! -f .env ]; then
   exit 1
 fi
 
-$KUBECTL apply -f k8s/namespace.yaml
-$KUBECTL -n proyectofinal create secret generic db-credentials --from-env-file=.env --dry-run=client -o yaml | $KUBECTL apply -f -
-$DOCKER build -t cajavilcavaldiviaharold/api-contenedores:1.0 ./api
-$KUBECTL apply -f k8s/mysql.yaml
-$KUBECTL -n proyectofinal rollout status statefulset/mysql --timeout=240s
-$KUBECTL -n proyectofinal exec mysql-0 -- cat /var/lib/mysql/public_key.pem > .local/k8s-mysql-public-key.pem
-$KUBECTL -n proyectofinal create secret generic mysql-auth --from-file=mysql-public-key.pem=.local/k8s-mysql-public-key.pem --dry-run=client -o yaml | $KUBECTL apply -f -
-$KUBECTL apply -f k8s/api.yaml
-$KUBECTL apply -f k8s/nginx.yaml
-$KUBECTL -n proyectofinal rollout status deployment/api --timeout=180s
-$KUBECTL -n proyectofinal rollout status deployment/nginx --timeout=120s
+"$KUBECTL" apply -f k8s/namespace.yaml
+"$KUBECTL" -n registro-tareas create secret generic db-credentials --from-env-file=.env --dry-run=client -o yaml | "$KUBECTL" apply -f -
+"$DOCKER" build -t registro-tareas/api:1.0 ./api
+"$KUBECTL" apply -f k8s/mysql.yaml
+"$KUBECTL" -n registro-tareas rollout status statefulset/mysql --timeout=240s
+mkdir -p .local
+"$KUBECTL" -n registro-tareas exec mysql-0 -- cat /var/lib/mysql/public_key.pem > .local/k8s-mysql-public-key.pem
+"$KUBECTL" -n registro-tareas create secret generic mysql-auth --from-file=mysql-public-key.pem=.local/k8s-mysql-public-key.pem --dry-run=client -o yaml | "$KUBECTL" apply -f -
+"$KUBECTL" apply -f k8s/api.yaml
+"$KUBECTL" apply -f k8s/nginx.yaml
+"$KUBECTL" -n registro-tareas rollout status deployment/api --timeout=180s
+"$KUBECTL" -n registro-tareas rollout status deployment/nginx --timeout=120s
 printf '\nAplicación: http://localhost:30080\n'

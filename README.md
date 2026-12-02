@@ -1,4 +1,4 @@
-# Proyecto de Contenedores
+# Registro de tareas
 
 Aplicación de tres servicios con Docker Compose: una API en Node.js (Express), una base de datos MySQL con volumen persistente y Nginx como proxy inverso.
 
@@ -69,20 +69,30 @@ Crear una tarea, ejecutar `docker compose down`, volver a levantar con `docker c
 | Variables de entorno | Archivo `.env` (modelo en `.env.example`) |
 | Healthcheck | Servicio `db`; la API espera con `service_healthy` |
 | Proxy inverso | Servicio `nginx` con `nginx/nginx.conf` |
-| Imagen publicada | Docker Hub: `cajavilcavaldiviaharold/api-contenedores:1.0` |
+| Imagen de la API | Construcción local: `registro-tareas/api:1.0` |
 
-## Imagen en Docker Hub
+## Kubernetes local
 
-```bash
-docker pull cajavilcavaldiviaharold/api-contenedores:1.0
+Habilitar Kubernetes con kubeadm en Docker Desktop. Con el contexto
+`docker-desktop` activo y el archivo `.env` configurado, ejecutar:
+
+```sh
+kubectl config use-context docker-desktop
+sh k8s/deploy.sh
+kubectl -n registro-tareas get deployments,pods,svc,sts,pvc
 ```
+
+Abrir http://localhost:30080. El despliegue usa dos réplicas de la API,
+una de Nginx y un StatefulSet de MySQL con un volumen persistente de 2 GiB.
 
 ## Simulación de infraestructura y escalabilidad
 Este proyecto constituye una **simulación académica** de una infraestructura de mayor escala mediante contenedores orquestados con Docker Compose, separando responsabilidades en capas aisladas dentro de una red privada (`red_interna`) y conservando la información en un volumen persistente (`datos_mysql`):
 
 - **Capa de entrada / proxy inverso (`nginx`):** Simula el punto único de acceso externo (puerto `8080`), desacoplando al cliente de los puertos y ubicaciones internas de la aplicación.
-- **Capa de aplicación (`api`):** Simula el servicio de negocio en Node.js (puerto interno `3000`), empaquetado en su propia imagen y publicado en Docker Hub para facilitar despliegues reproducibles.
+- **Capa de aplicación (`api`):** Simula el servicio de negocio en Node.js (puerto interno `3000`), empaquetado en su propia imagen y construido localmente.
 - **Capa de datos (`db`):** Simula una base de datos independiente y persistente (MySQL) con verificación de salud (`healthcheck`) para ordenar el arranque de los servicios dependientes.
 
-### Múltiples instancias y extensión opcional (Kubernetes)
-La configuración base levanta una instancia por servicio como simulación inicial. A partir de esta misma arquitectura, es posible simular mayor capacidad o disponibilidad incorporando **múltiples instancias/réplicas** de los servicios sin exponer directamente la base de datos al exterior, o bien extender el despliegue hacia un orquestador como **Kubernetes** (mediante manifiestos como `Deployment` y `Service`) como mejora opcional del proyecto.
+### Réplicas
+
+Docker Compose ejecuta una instancia de cada servicio. En Kubernetes,
+el Deployment de la API permite ajustar sus réplicas de forma independiente.

@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: nginx
-  namespace: proyectofinal
+  namespace: registro-tareas
 spec:
   replicas: 1
   selector:
@@ -44,7 +44,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: nginx-config
-  namespace: proyectofinal
+  namespace: registro-tareas
 data:
   default.conf: |
     server {
@@ -61,7 +61,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: nginx
-  namespace: proyectofinal
+  namespace: registro-tareas
 spec:
   type: NodePort
   selector:

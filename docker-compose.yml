@@ -1,3 +1,5 @@
+name: registro-tareas
+
 services:
   db:
     image: mysql:8.0
@@ -18,7 +20,7 @@ services:
 
   api:
     build: ./api
-    image: cajavilcavaldiviaharold/api-contenedores:1.0
+    image: registro-tareas/api:1.0
     environment:
       DB_HOST: db
       DB_USER: ${MYSQL_USER}
