@@ -1,4 +1,4 @@
 .env
 node_modules/
-.local/
 docker-compose.override.yml
+.local/
