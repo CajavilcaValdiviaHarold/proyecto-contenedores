@@ -1,14 +1,20 @@
 const express = require('express');
 const mysql = require('mysql2/promise');
+const fs = require('fs');
+const path = require('path');
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: '16kb' }));
+app.use(express.static(path.join(__dirname, 'public')));
 
 const config = {
   host: process.env.DB_HOST,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
+  ...(process.env.DB_SERVER_PUBLIC_KEY_FILE ? {
+    serverPublicKey: fs.readFileSync(process.env.DB_SERVER_PUBLIC_KEY_FILE),
+  } : {}),
 };
 
 let pool;
@@ -20,16 +26,40 @@ async function conectar() {
   );
 }
 
-app.get('/health', (req, res) => res.json({ estado: 'ok' }));
-
-app.get('/tareas', async (req, res) => {
-  const [filas] = await pool.query('SELECT * FROM tareas');
-  res.json(filas);
+app.get('/health', async (req, res, next) => {
+  try {
+    await pool.query('SELECT 1');
+    res.json({ estado: 'ok', base_de_datos: 'conectada' });
+  } catch (error) { next(error); }
 });
 
-app.post('/tareas', async (req, res) => {
-  const [resultado] = await pool.query('INSERT INTO tareas (titulo) VALUES (?)', [req.body.titulo]);
-  res.status(201).json({ id: resultado.insertId, titulo: req.body.titulo });
+app.get('/tareas', async (req, res, next) => {
+  try {
+    const [filas] = await pool.query('SELECT * FROM tareas ORDER BY id DESC');
+    res.json(filas);
+  } catch (error) { next(error); }
+});
+
+app.post('/tareas', async (req, res, next) => {
+  const titulo = typeof req.body?.titulo === 'string' ? req.body.titulo.trim() : '';
+  if (!titulo || titulo.length > 255) {
+    return res.status(400).json({ error: 'El título debe contener entre 1 y 255 caracteres.' });
+  }
+  try {
+    const [resultado] = await pool.query('INSERT INTO tareas (titulo) VALUES (?)', [titulo]);
+    res.status(201).json({ id: resultado.insertId, titulo });
+  } catch (error) { next(error); }
+});
+
+app.use((error, req, res, next) => {
+  if (error.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'El cuerpo de la solicitud debe ser un JSON válido.' });
+  }
+  if (error.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'La solicitud supera el tamaño permitido.' });
+  }
+  console.error('Error de solicitud:', error.code || error.message);
+  res.status(503).json({ error: 'El servicio no está disponible. Intenta nuevamente.' });
 });
 
 const intentar = async () => {

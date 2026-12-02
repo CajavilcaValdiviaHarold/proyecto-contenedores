@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Registro · Tareas</title>
+<link rel="stylesheet" href="/styles.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/">registro<span class="brand-mark"></span></a><span class="workspace">Proyecto de contenedores</span><span class="environment">Entorno local</span></header>
+<main>
+<section class="heading"><div><p class="eyebrow">ESPACIO DE TRABAJO</p><h1>Tareas</h1><p class="intro">Un registro simple. Cada solicitud, a la vista.</p></div><button id="health" class="button secondary">Comprobar servicio</button></section>
+<div class="layout">
+<section class="tasks-panel" aria-label="Registro de tareas">
+<div class="panel-top"><h2>Nueva tarea</h2><span class="endpoint">POST /tareas</span></div>
+<form id="task-form"><label for="title">Título</label><div class="input-row"><input id="title" name="titulo" placeholder="Por ejemplo, preparar la exposición" maxlength="255" required autocomplete="off" aria-describedby="form-message"><button class="button primary" id="create" type="submit">Crear tarea</button></div><p id="form-message" class="form-message" role="status">Escribe un título de hasta 255 caracteres.</p></form>
+<div class="list-heading"><div class="list-title"><h2>Registro de tareas</h2><span id="count" class="count">—</span></div><button id="refresh" class="text-button">Actualizar</button></div>
+<div class="table-head"><span>ID</span><span>TÍTULO</span></div><div id="tasks" aria-live="polite"><div class="empty">Cargando tareas…</div></div>
+<div class="list-footer"><span id="updated">Sin consultas completadas</span><span>MySQL</span></div>
+</section>
+<aside class="response-panel" aria-label="Inspector de respuesta">
+<div class="inspector-heading"><div><p class="eyebrow">INSPECTOR</p><h2>Respuesta del servidor</h2></div><button id="copy" class="copy-button" disabled>Copiar JSON</button></div>
+<p class="inspector-description">Resultado de la última solicitud realizada desde esta pantalla.</p>
+<div class="request-line"><span id="method" class="method">GET</span><code id="path">/tareas</code><span id="http-status" class="http-status">En espera</span></div>
+<div class="response-meta"><span>application/json</span><span id="duration">—</span></div>
+<pre id="response" tabindex="0" aria-label="JSON de respuesta">Esperando respuesta…</pre>
+<p id="response-note" class="response-note" role="status">Las respuestas se muestran sin modificar su contenido.</p>
+</aside>
+</div>
+<footer class="footer"><span>Registro de tareas</span><span>Node.js / MySQL / Nginx</span></footer>
+</main>
+</body>
+</html>
