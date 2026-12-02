@@ -26,6 +26,9 @@ services:
       DB_USER: ${MYSQL_USER}
       DB_PASSWORD: ${MYSQL_PASSWORD}
       DB_NAME: ${MYSQL_DATABASE}
+      DB_SERVER_PUBLIC_KEY_FILE: /run/mysql-public-key.pem
+    volumes:
+      - ./.local/mysql-public-key.pem:/run/mysql-public-key.pem:ro
     depends_on:
       db:
         condition: service_healthy
